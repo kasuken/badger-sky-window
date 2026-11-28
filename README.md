@@ -97,18 +97,14 @@ You need a GitHub Universe 2026 badge, a USB-C cable and WiFi. Nothing needs to 
 ## 🧠 How it works
 
 ```mermaid
-flowchart LR
-    A[Launch] --> B[Cached sky<br>shown at once]
-    B --> C[WiFi]
-    C --> D[Clock<br>NTP]
-    D --> E{Location}
-    E -->|SKY_CITY set| F[Open-Meteo<br>geocoder]
-    E -->|otherwise| G[ipapi.co → ipwho.is<br>→ ip-api.com]
-    F --> H[Open-Meteo<br>forecast, 1.5 KB]
-    G --> H
-    H --> I[Paint the sky]
-    H -. every 15 min .-> H
-    G -. every 6 h .-> G
+flowchart TD
+    A[Launch: the cached sky shows at once] --> B[WiFi, then the clock over NTP]
+    B --> C{Where is the badge?}
+    C -->|SKY_CITY set| D[Open-Meteo geocoder]
+    C -->|otherwise, every 6 h| E[ipapi.co, then ipwho.is, then ip-api.com]
+    D --> F[Open-Meteo forecast, 1.5 KB, every 15 min]
+    E --> F
+    F --> G[Paint the sky]
 ```
 
 - **Location.** Sky Window asks ipapi.co where the badge's public IP is. If that fails, it tries ipwho.is a moment later, then ip-api.com, and after that backs off, doubling the wait up to 15 minutes. It asks again every 6 hours, so a badge carried to another city catches up. The last answer is cached, so a failed lookup never blanks the screen.
